@@ -22,7 +22,14 @@ import { Briefcase, Lightbulb, Loader2, Send } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useToast } from "@/hooks/use-toast";
 
-const initialState = {};
+import type { CareerSuggestionsOutput } from "@/ai/flows/ai-career-guidance";
+
+interface CareerAdvisorState {
+  data?: CareerSuggestionsOutput;
+  error?: string | Record<string, string[] | undefined>;
+}
+
+const initialState: CareerAdvisorState = {};
 
 function SubmitButton() {
   const { pending } = useFormStatus();
@@ -94,7 +101,7 @@ export function CareerAdvisor({ certificates }: { certificates: string[] }) {
               </CardHeader>
               <CardContent>
                 <ul className="space-y-2 list-disc pl-5">
-                  {state.data.jobSuggestions.map((job, i) => (
+                  {state.data.jobSuggestions.map((job: string, i: number) => (
                     <li key={i}>{job}</li>
                   ))}
                 </ul>
@@ -106,7 +113,7 @@ export function CareerAdvisor({ certificates }: { certificates: string[] }) {
               </CardHeader>
               <CardContent>
                 <ul className="space-y-2 list-disc pl-5">
-                  {state.data.learningPathSuggestions.map((path, i) => (
+                  {state.data.learningPathSuggestions.map((path: string, i: number) => (
                     <li key={i}>{path}</li>
                   ))}
                 </ul>

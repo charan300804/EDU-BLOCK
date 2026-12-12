@@ -72,25 +72,66 @@ export default function PrincipalDashboardPage() {
         return;
     }
 
-    const certificateData = {
-      ...values,
+    const issuedAt = new Date().toISOString();
+    const payloadToSign = {
+      title: values.title,
+      studentId: values.studentId,
+      principalId: user.uid,
       studentName: selectedStudent.name,
       studentEmail: selectedStudent.email,
       rollNumber: selectedStudent.rollNumber,
       branch: selectedStudent.branch,
       mobileNumber: selectedStudent.mobileNumber,
-      principalId: user.uid,
-      timestamp: serverTimestamp(),
-      hash: "0x" + Array(40).fill(0).map(() => Math.floor(Math.random() * 16).toString(16)).join(''),
-      blockchainTxId: "0x" + Array(64).fill(0).map(() => Math.floor(Math.random() * 16).toString(16)).join(''),
-      status: "pending",
+      passingYear: values.passingYear,
+      passingPercentage: values.passingPercentage,
+      issuedAt,
     };
+
     try {
-        addDocumentNonBlocking(collection(firestore, "certificates"), certificateData);
-        toast({ title: "Certificate Submitted", description: `Your request to issue "${values.title}" has been sent for admin approval.` });
-        certificateForm.reset();
-    } catch(error: any) {
-        toast({ title: "Error Submitting Certificate", description: error.message, variant: "destructive" });
+      const signResponse = await fetch("/api/certificates/sign", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payloadToSign),
+      });
+
+      if (!signResponse.ok) {
+        const errPayload = await signResponse.json().catch(() => ({}));
+        throw new Error(errPayload.error || "Failed to cryptographically sign certificate.");
+      }
+
+      const cryptoProof = await signResponse.json();
+
+      const certificateData = {
+        ...values,
+        studentName: selectedStudent.name,
+        studentEmail: selectedStudent.email,
+        rollNumber: selectedStudent.rollNumber,
+        branch: selectedStudent.branch,
+        mobileNumber: selectedStudent.mobileNumber,
+        principalId: user.uid,
+        issuedAt: cryptoProof.issuedAt,
+        timestamp: serverTimestamp(),
+        hash: cryptoProof.hash,
+        blockchainTxId: cryptoProof.blockchainTxId,
+        merkleRoot: cryptoProof.merkleRoot,
+        merkleLeaves: cryptoProof.merkleLeaves,
+        merkleProofs: cryptoProof.merkleProofs,
+        signature: cryptoProof.signature,
+        signatureAlgorithm: cryptoProof.signatureAlgorithm,
+        signingKeyId: cryptoProof.signingKeyId,
+        signingPublicKey: cryptoProof.signingPublicKey,
+        cryptoVersion: cryptoProof.cryptoVersion,
+        status: "pending",
+      };
+
+      addDocumentNonBlocking(collection(firestore, "certificates"), certificateData);
+      toast({
+        title: "Certificate Signed & Submitted",
+        description: `"${values.title}" was signed (Ed25519 + SHA-256 Merkle root) and sent for admin approval.`,
+      });
+      certificateForm.reset();
+    } catch (error: any) {
+      toast({ title: "Error Submitting Certificate", description: error.message, variant: "destructive" });
     }
   };
 

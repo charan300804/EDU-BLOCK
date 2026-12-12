@@ -49,7 +49,7 @@ export default function StudentDashboardPage() {
             <Card className="col-span-full">
                 <CardHeader>
                     <CardTitle>No Certificates Issued</CardTitle>
-                    <CardDescription>You do not have any certificates yet. Once your principal issues one and it's approved, it will appear here.</CardDescription>
+                    <CardDescription>You do not have any certificates yet. Once your principal issues one and it&apos;s approved, it will appear here.</CardDescription>
                 </CardHeader>
             </Card>
         )}

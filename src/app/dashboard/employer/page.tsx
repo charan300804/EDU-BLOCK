@@ -40,11 +40,12 @@ export default function EmployerDashboardPage() {
         }
       };
 
+      const videoElement = videoRef.current;
       getCameraPermission();
 
       return () => {
-        if (videoRef.current && videoRef.current.srcObject) {
-          const stream = videoRef.current.srcObject as MediaStream;
+        if (videoElement && videoElement.srcObject) {
+          const stream = videoElement.srcObject as MediaStream;
           stream.getTracks().forEach(track => track.stop());
         }
       }
